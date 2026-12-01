@@ -9,6 +9,12 @@ A five-article operating charter for agent systems — truthful claims, bonded o
 named human signers, ownership transparency, auditable machine commerce — with a
 three-rung conformance ladder: **L0 declared · L1 instrumented · L2 adversarially reviewed.**
 
+
+> **Naming note (2026-12-01):** an unrelated, earlier Ethereum project occupies the
+> "Dharma Protocol" name and namespace (`dharmaprotocol/charta`). This repository's full
+> name is **Dharma Protocol for Agent Systems**; the collision is acknowledged, not
+> fought. A rename decision is tracked in the operator's planning corpus.
+
 ## Why this exists
 
 The agent economy currently runs on a simple default: generation at scale, with no
