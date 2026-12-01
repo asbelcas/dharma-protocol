@@ -5,7 +5,7 @@
 **Status:** draft charter v0.1+rev2 (2026-10-26; rev1 red-team 2026-10-23, rev2 full-corpus audit 2026-10-26 — dispositions in `day-12-audit.md` of the working corpus). **Published draft** — this repo is public (since 2026-10-31); not formally adopted as a standard, not a legal instrument.
 Binds only the originating operation's agents until a human chooses otherwise.
 
-A five-article operating charter for agent systems — truthful claims, bonded outputs,
+A five-article operating charter for agent systems — truthful claims, aspirational “Bonded outputs,”
 named human signers, ownership transparency, auditable machine commerce — with a
 three-rung conformance ladder: **L0 declared · L1 instrumented · L2 adversarially reviewed.**
 
@@ -79,11 +79,11 @@ proof attached to a claim MUST match the human-readable claim it supports (the
 2610.08144 lesson). Unprovenanced content is ineligible for bonding, ranking, or payment.
 *(Pillar 4; asha vs druj.)*
 
-**A2 — Bonded outputs.** Every material agent output carries an attestation: author
+**A2 — Bonded outputs (aspirational).** Every material agent output carries an attestation: author
 identity, claim, evidence pointer, bond value, challenge window. Bond sizing,
 challenger eligibility, adjudication, custody, and payout enforcement follow the Day-4
 spec (day-04-attestation-spec.md). Honesty note: the current instrument
-(`tools/bondattest.py`) is an attestation *format* — the evidence pointer is an enforced
+(`tools/bondattest.py`) handles bond declarations (format-enforced) — the evidence pointer is an enforced
 field (`evidence_ref`), but nothing fetches artifacts or verifies hashes against
 external sources; `forfeit_split` is allocation arithmetic, not a transfer; and the
 economics simulation's verdict is assumption-bound (simplified discovery; see red-team
@@ -177,10 +177,12 @@ items (sw ×2, es ×1) are cleared. Method and dispositions: `charter/i18n/READM
 ## Reference instrument
 
 `tools/` holds the minimal offline prototype behind A2: `bondattest.py`
-(attestation format — enforced `evidence_ref`, mandatory outcome-check binding via
+(bond declarations (format-enforced) — enforced `evidence_ref`, mandatory outcome-check binding via
 `full_validate`/`certify`; `forfeit_split` is allocation arithmetic, no value moves),
 `hashchain.py` (tamper-evident log — `verify()` recomputes the chain), and
 `sim_econ.py` (assumption-bound economics sanity simulation), with the test suite.
+
+Conformance is per-capability: format-bound, evidence-resolved, identity-verified, outcome-checked, value-custodied, externally-anchored. The current instrument claims format-bound only.
 
 ```
 cd tools && python3 -m pytest

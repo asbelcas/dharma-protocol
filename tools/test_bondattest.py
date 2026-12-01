@@ -10,9 +10,13 @@ def mk(**kw):
     d.update(kw); return d
 h = lambda s: __import__('hashlib').sha256(s.encode()).hexdigest()
 class T(unittest.TestCase):
-    def test_valid_certifies_full(self):
+    def test_valid_after_window(self):
         ok,why = Attestation(mk()).validate(); self.assertTrue(ok, why)
-        self.assertEqual(Attestation(mk()).status()[0], "certified-full")
+        self.assertEqual(Attestation(mk()).status()[0], "unchallenged-window-elapsed")
+    def test_phantom_bond_passes_format_only(self):
+        att = Attestation(mk(bond_amount=10**9, signature="sig:forged:x"))
+        self.assertEqual(att.validate(), (True, "ok"))
+        self.assertEqual(att.status()[0], "unchallenged-window-elapsed")
     def test_missing_field_fails(self):
         d = mk(); del d["bond_amount"]
         self.assertFalse(Attestation(d).validate()[0])
@@ -24,8 +28,9 @@ class T(unittest.TestCase):
         self.assertIn("FORFEIT", Attestation(mk(artifact_actual=h("evil"))).validate()[1])
     def test_within_window_challengable(self):
         self.assertEqual(Attestation(mk(issued_at=time.time())).status()[0], "challengable")
-    def test_partial_release(self):
-        self.assertEqual(Attestation(mk(issued_at=time.time()-20*86400)).status()[0], "certified-partial")
+    def test_status_at_window_expiry(self):
+        att = Attestation(mk(issued_at=1))
+        self.assertEqual(att.status(now=1+7*86400)[0], "unchallenged-window-elapsed")
     def test_forfeit_split_math(self):
         p = forfeit_split(1000, 50)
         self.assertEqual(p["challenger"], 300.0); self.assertEqual(p["jury_each"], 80.0)

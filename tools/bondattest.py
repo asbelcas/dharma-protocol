@@ -1,9 +1,9 @@
 """Bonded Attestation Protocol v0.1 - minimal offline prototype (dharma13 Day 5).
 Ledger = signed append-only log abstraction (list of dicts). No chain, no network.
-Honesty scope (Day-12 audit): this module enforces an ATTESTATION FORMAT - it checks
-fields, hashes as supplied by the caller, and arithmetic. It does not escrow value,
-execute transfers, fetch artifacts, or verify outcomes; certify() requires an
-outcome-check BINDING (condition + verifier_ref + deadline) per charter A1(c)."""
+This instrument enforces an attestation FORMAT. It does not custody value,
+verify identity, fetch evidence, or execute outcome checks. Records are bond declarations, not bonds.
+certify() requires an outcome-check binding (condition + verifier_ref + deadline)
+per charter A1(c)."""
 import json, hashlib, time
 REQUIRED = {"claim_hash","statement_hash","artifact_hash","producer","bond_amount",
             "currency","issued_at","challenge_window_s","rule_ref","signature",
@@ -28,12 +28,8 @@ class Attestation:
         t0 = s.d["issued_at"]; W = s.d["challenge_window_s"]
         ok, why = s.validate()
         if not ok: return "forfeited", why
-        # Time-based labels only: no challenge record, adjudication, or release event
-        # exists in this prototype. "certified" = "window elapsed, no challenge
-        # recorded in this log"; it moves no value.
         if now < t0 + W: return "challengable", "within window"
-        if now < t0 + W + 30*86400: return "certified-partial", "window elapsed; no challenge recorded (time-based label; 50% release schedule not executed)"
-        return "certified-full", "window elapsed; no challenge recorded (time-based label; no bond moved)"
+        return "unchallenged-window-elapsed", "window elapsed; no challenge recorded"
 
 # Anti gaming-by-documentation (added Day 5 from GPT-Nano adversary pass, 10-15; scope
 # pinned by Day-12 audit): an attestation must bind an OUTCOME CHECK (a falsifiable
@@ -52,7 +48,7 @@ def full_validate(s):
     if not ok: return False, why
     return outcome_check(s)
 def certify(ledger, d):
-    """Record an attestation in the ledger. Certification requires full_validate:
+    """Record an attestation in the ledger. Recording requires full_validate:
     format checks PLUS a bound outcome check (charter A1(c) - not optional)."""
     a = Attestation(d); ok, why = full_validate(a)
     ledger.append({"entry": "attest", "claim": d["claim_hash"], "valid": ok, "why": why,
