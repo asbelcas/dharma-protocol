@@ -34,3 +34,30 @@ with the snippet in that document; outputs are verbatim from the live run._
 `cd tools && python3 -m pytest` → 22/22 green, including the phantom-bond regression
 test (`bond_amount=10**9`, `sig:"forged:x"` → format-valid, status exactly
 `unchallenged-window-elapsed`). Labels referenced here match the code at cf94331.
+
+## Addendum — the equivocation attack (ChatGPT advisory, verified live 2026-12-03)
+
+The strongest remaining attack is not on the hash chain — it is on the **anchor**.
+A dishonest operator can present **two internally consistent histories to two
+different audiences**, each with its own matching `expected_tip`/`expected_len`:
+
+```
+audience A, anchored verify: True
+audience B, anchored verify: True
+```
+
+Both pass. The check proves integrity *relative to a trusted checkpoint*; it does not
+establish that the checkpoint is authentic, that all observers received the same one,
+that challenges were not omitted before anchoring, or that the underlying claims are
+true. Publishing an anchor out-of-band does not by itself make it independent.
+
+**Disclosure, adopted:** Dharma currently provides *conditional historical integrity,
+not globally consistent historical truth*. Without independently witnessed checkpoints
+and challenge-inclusion guarantees, a dishonest operator may sustain conflicting,
+individually valid histories.
+
+**Direction (not yet implemented):** independently witnessed checkpoints, consistency
+proofs, cross-observer checkpoint comparison, and independently retained
+challenge-submission receipts. Filed as a proposed adversarial finding (ChatGPT
+advisory 2026-12-03, reproduced against commit cf94331) — the remedy is a design
+direction, not a shipped feature, and this document will not pretend otherwise.
