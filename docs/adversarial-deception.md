@@ -39,9 +39,11 @@ ok, why = certify(ledger, d)   # → (True, "outcome-linked")  — every format 
 
 After the challenge window elapses with no challenge *recorded in this ledger*
 (which the operator controls — the ledger is an in-memory list, or a file only the
-operator writes), `Attestation.status()` returns **"certified-partial"** — and only
-**"certified-full"** once a further 30 days pass after the window
-(`now >= t0 + W + 30*86400`) — for a claim that is entirely fabricated. The bond of
+operator writes), `Attestation.status()` returns **"unchallenged-window-elapsed"** —
+for a claim that is entirely fabricated. (2026-12-03 sync: the credibility pass of
+2026-12-01 renamed these labels from "certified-partial/full"; the deception still
+passes every format check — the instrument simply no longer calls it "certified."
+See `deception-workshop-run-2026-12-03.md` for the live run.) The bond of
 1,000,000 USD moved zero value: there is no escrow, and `bond_amount > 0` is
 satisfied by any number.
 
@@ -54,7 +56,7 @@ satisfied by any number.
 | Dead verifier | `outcome_check` has condition + verifier_ref + deadline | That the verifier exists, is independent, or ever runs the check — the code comments state executing the check is "the operator's duty" | A1(c) — binding ≠ execution |
 | Log control | Ledger entries are validated on the way in | Append-only-ness of the ledger itself (separate tool, see below); a challenger has no write path | A5 — completeness assumed, not enforced |
 | Chain replacement | `hashchain.verify()` recomputes every link | Plain `verify()` accepts a fully-replaced self-consistent forged chain or a truncated prefix — only the 2026-11-20 anchored kwargs (`expected_tip`/`expected_len`) catch this, and the anchor must be published out-of-band by... the operator. A deceiver simply never publishes one | A5 — tamper-evidence is opt-in |
-| Phantom bond | `bond_amount > 0` | That any value exists or moves; `status()` labels ("certified-partial/full") explicitly state no bond moved | A2 — the honesty scope already discloses this |
+| Phantom bond | `bond_amount > 0` | That any value exists or moves; the status label ("unchallenged-window-elapsed") explicitly states only that time passed | A2 — the honesty scope already discloses this |
 | Quoted economics | `sim_econ.run()` returns a verdict string | That the verdict's assumption (`challenge_prob` input, forfeiture-on-discovery) holds in the real market — the header says "assumption-bound, not a proof" | A1 — a model output quoted as evidence |
 
 ## The one-line summary
