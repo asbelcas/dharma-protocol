@@ -1,6 +1,6 @@
 # Deception workshop — public run, 2026-12-03
 
-_DHARM-14 Move 5: run the worked deception end-to-end against the current instrument
+_DHARMA-14 Move 5: run the worked deception end-to-end against the current instrument
 (post-credibility-pass, commit cf94331) and publish exactly what happens. Companion to
 `adversarial-deception.md` (the static worked example). Everything below is reproducible
 with the snippet in that document; outputs are verbatim from the live run._
